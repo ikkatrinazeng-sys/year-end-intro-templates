@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+.venv/
+.frames/
+node_modules/
+03_打字机/out/
+*.wav
+# 原始视频不进仓库：自己的视频放进「素材」
+素材/*
+!素材/README.md
+!素材/指定.txt
+!素材/取景.txt

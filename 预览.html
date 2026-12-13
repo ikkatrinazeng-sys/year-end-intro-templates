@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>年终总结片头 预览</title>
+<style>body{margin:0;background:#1b1b1f;color:#eee;font-family:-apple-system,"PingFang SC",sans-serif;display:flex;flex-direction:column;align-items:center;height:100vh}
+nav{display:flex;gap:8px;padding:12px;flex-wrap:wrap;justify-content:center}
+button{border:0;border-radius:18px;padding:8px 14px;font-size:14px;background:#33333a;color:#eee;cursor:pointer}
+button.on{background:#fff;color:#111}
+video{flex:1;min-height:0;max-width:100%;background:#000}</style></head><body>
+<nav id="nav"></nav><a href="05_云端十二宫格/index.html" style="color:#9cc3e6;font-size:13px;margin-bottom:8px">打开 01 云端十二宫格网页（格子里是视频，点开有原声）→</a><video id="v" controls autoplay playsinline></video>
+<script>
+const list=[["合集","年终总结_片头合集.mp4"],["01 转盘","01_转盘.mp4"],["02 文件夹弹出","02_文件夹弹出.mp4"],["03 打字机","03_打字机.mp4"],["04 档案夹","04_档案夹.mp4"],["十二宫格","00_云端十二宫格.mp4"]];
+const nav=document.getElementById('nav'),v=document.getElementById('v');
+list.forEach(([n,f],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{v.src='输出/'+encodeURIComponent(f)+'?t='+Date.now();v.play();[...nav.children].forEach(x=>x.classList.remove('on'));b.classList.add('on')};nav.appendChild(b);if(i==1)b.click()});
+</script></body></html>

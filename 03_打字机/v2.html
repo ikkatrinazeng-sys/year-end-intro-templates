@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<link rel="stylesheet" href="node_modules/@fontsource/special-elite/index.css">
+<link rel="stylesheet" href="node_modules/@fontsource/zcool-kuaile/index.css">
+<link rel="stylesheet" href="node_modules/@fontsource/vt323/index.css">
+<link rel="stylesheet" href="node_modules/@fontsource/caveat/index.css">
+<link rel="stylesheet" href="node_modules/@fontsource/cormorant-garamond/600.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#f6f1e3}
+#stage{position:relative;width:1080px;height:2200px;overflow:hidden;
+  background:radial-gradient(110% 70% at 50% 35%,#fffdf7 0%,#f6f1e4 65%,#ebe3cf 100%)}
+.abs{position:absolute}
+.tex{position:relative}
+.tex::after{content:"";position:absolute;inset:0;background:url(assets/paper.png);background-size:600px 900px;
+  mix-blend-mode:multiply;opacity:.07;pointer-events:none;border-radius:inherit}
+#grain{position:absolute;inset:-100px;background:url(assets/grain.png);background-size:540px 960px;opacity:.07;mix-blend-mode:overlay;pointer-events:none}
+/* carriage group: paper + roller move together */
+#carr{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#paperClip{position:absolute;left:-400px;top:0;width:1880px;height:1466px;overflow:hidden}
+#paper{position:absolute;left:575px;top:190px;width:730px;height:1320px;background:#fbf7ec;
+  border-radius:70px 14px 0 0;box-shadow:0 14px 40px rgba(80,70,40,.16),0 2px 6px rgba(80,70,40,.08)}
+#paper .curl{position:absolute;left:0;top:0;width:100%;height:90px;border-radius:70px 14px 0 0;
+  background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(230,222,200,.0));}
+.tw-line{position:absolute;font-family:"Special Elite",monospace;font-size:31px;color:#2a2925;white-space:pre}
+.tw-line span{display:inline-block;visibility:hidden}
+#rule{position:absolute;left:40px;top:98px;width:650px;height:3px;background:#2a2925;transform-origin:left;transform:scaleX(0)}
+#dash{position:absolute;left:40px;top:1158px;width:470px;border-top:2.5px dashed #6d6a60;transform-origin:left;transform:scaleX(0)}
+/* typewriter */
+#tw{left:0;top:1420px;width:1080px;height:700px;display:none}
+/* 打字机机身换成一张实拍质感的图（assets/typewriter.png）：纸从滚筒后面升起来，原来用 SVG 画的机身和滚筒隐藏 */
+#twImg{position:absolute;left:0;top:1345px;width:1080px;height:720px;display:block}
+#carr>svg{display:none}
+/* collage */
+.photo{position:absolute;overflow:hidden;background:#ccc}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.shadow{box-shadow:0 10px 18px rgba(40,30,10,.22),0 2px 4px rgba(40,30,10,.18)}
+#card{left:205px;top:300px;width:380px;height:660px;border-radius:3px}
+#card .bg{position:absolute;inset:0;border-radius:3px}
+#cardTitle{position:absolute;left:0;right:0;top:26px;text-align:center;font-family:"Cormorant Garamond",serif;font-weight:600;
+  font-size:62px;letter-spacing:8px;color:#1f4a28}
+#cardSub{position:absolute;left:0;right:0;top:98px;text-align:center;font-family:"Noto Serif CJK SC";font-size:22px;color:#1f4a28;letter-spacing:4px}
+#cardRule{position:absolute;left:20px;right:20px;top:138px;height:34px;border-top:1.5px solid rgba(20,60,30,.55);
+  border-bottom:1.5px solid rgba(20,60,30,.55);display:flex;align-items:center;font-family:"Cormorant Garamond";font-size:15px;color:#1f4a28}
+#cardRule span{padding:0 10px}#cardRule .mid{flex:1;text-align:center;border-left:1.5px solid rgba(20,60,30,.55);border-right:1.5px solid rgba(20,60,30,.55)}
+#polaroid{left:132px;top:190px;width:228px;height:320px;background:#f7f5ef;padding:13px 13px 0}
+#polaroid .photo{position:relative;width:202px;height:252px}
+#polaroid .photo img{position:absolute;inset:0}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#seasonTag{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:"Caveat";font-size:26px;color:#5b5a54}
+#tiny{left:248px;top:478px;width:150px;height:34px;background:#d9c3a5;font-family:"Cormorant Garamond";font-size:19px;color:#4a3a2a;
+  padding:5px 0 0 14px;transform:rotate(-8deg);clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}
+#cardText{position:absolute;left:118px;top:518px;font-family:"Noto Serif CJK SC";font-size:21px;line-height:36px;color:#1d3a22}
+#cal{position:absolute;left:34px;top:555px;width:66px;font-family:Inter;font-weight:700;font-size:14px;color:#222}
+#cal div{background:#f5e47c;border:1.5px solid #333;margin-bottom:-1.5px;text-align:center;height:24px;line-height:22px}
+#band{position:absolute;left:0;top:612px;width:380px;height:20px;background:linear-gradient(#3f9a58,#2b7a43)}
+#buckle{position:absolute;left:150px;top:604px;width:44px;height:36px;border-radius:6px;background:linear-gradient(135deg,#f4f4f4,#a9a9a9 60%,#e0e0e0);
+  box-shadow:0 2px 3px rgba(0,0,0,.3);font:700 16px Inter;color:#777;text-align:center;line-height:36px}
+.tape{position:absolute;background:linear-gradient(0deg,rgba(255,248,180,.88),rgba(255,251,205,.88));
+  clip-path:polygon(0 8%,4% 0,8% 9%,12% 0,16% 7%,20% 0,100% 0,96% 10%,100% 22%,96% 35%,100% 50%,96% 65%,100% 78%,96% 90%,100% 100%,0 100%,4% 88%,0 75%,4% 62%,0 50%,4% 38%,0 25%);
+  box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tape i{position:absolute;font-style:normal;color:#9cc8ef;font-size:30px;opacity:.9}
+.tape.clear{background:rgba(250,250,245,.55)}
+#pix{left:880px;top:525px;width:128px;padding:9px 8px;background:#bde08e;font-family:"VT323";font-size:26px;line-height:22px;color:#f8ffec}
+#boxTitle{left:622px;top:605px;font-family:"ZCOOL KuaiLe";font-size:54px;color:#557a2c;letter-spacing:3px;white-space:nowrap}
+#col2{left:745px;top:690px;width:180px;height:235px}
+#col2 img{filter:sepia(.55) contrast(1.15) saturate(.7)}
+#col2 .ht{position:absolute;inset:0;background:radial-gradient(circle,rgba(40,25,10,.35) 1.2px,transparent 1.6px);background-size:5px 5px;mix-blend-mode:multiply}
+#col1{left:625px;top:712px;width:215px;height:270px}
+#pin{left:620px;top:1215px;font-family:"ZCOOL KuaiLe";font-size:40px;color:#557a2c;letter-spacing:3px;white-space:nowrap}
+.inst{position:absolute;background:#f8f6f0;padding:10px 10px 34px}
+#m1{left:228px;top:990px;width:205px}
+#m2{left:420px;top:1000px;width:170px}
+#m3{left:585px;top:1015px;width:205px}
+.inst .photo{position:relative;width:100%}
+#m1 .photo{height:150px}#m2 .photo{height:195px}#m3 .photo{height:150px}
+.inst .cap{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-family:"Caveat";font-size:22px;color:#666}
+#carpe{left:660px;top:1290px;width:440px;height:104px;background:#efe0a0;font-family:"Cormorant Garamond";font-weight:600;font-style:italic;font-size:31px;color:#2c2a22;
+  padding:34px 0 0 30px;clip-path:polygon(1% 18%,30% 6%,62% 0,99% 4%,100% 64%,93% 78%,70% 86%,30% 94%,3% 100%,0 60%)}
+#sticker{left:22px;top:770px;width:230px;height:250px}
+</style></head>
+<body><div id="stage">
+
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <filter id="torn" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+  <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/></filter>
+  <filter id="charcoal" x="-10%" y="-10%" width="120%" height="120%">
+   <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="9" result="n"/>
+   <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.5" result="holes"/>
+   <feComposite in="SourceGraphic" in2="holes" operator="in" result="sp"/>
+   <feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="2" result="w"/>
+   <feDisplacementMap in="sp" in2="w" scale="6"/></filter>
+  <filter id="papergrain"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="4" result="n"/>
+   <feColorMatrix in="n" type="saturate" values="0" result="g"/><feComponentTransfer in="g" result="g2"><feFuncA type="linear" slope="0" intercept=".16"/></feComponentTransfer>
+   <feComposite in="g2" in2="SourceGraphic" operator="in" result="gg"/><feBlend in="SourceGraphic" in2="gg" mode="multiply"/></filter>
+  <filter id="wax"><feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+ </defs>
+</svg>
+
+<img id="twImg" src="assets/typewriter.png">
+<!-- ===== carriage (paper + roller) ===== -->
+<div id="carr">
+ <div id="paperClip"><div id="paper" class="tex"><div class="curl"></div>
+   <div class="tw-line" id="L0" style="left:40px;top:52px"></div>
+   <div id="rule"></div>
+   <div class="tw-line" id="L1" style="left:40px;top:1105px"></div>
+   <div id="dash"></div>
+   <div class="tw-line" id="L2" style="left:40px;top:1172px"></div>
+ </div></div>
+ <svg class="abs" style="left:0;top:1420px" width="1080" height="140" viewBox="0 0 1080 140">
+  <defs>
+   <linearGradient id="gRoll" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55554f"/><stop offset=".35" stop-color="#2a2a27"/><stop offset=".7" stop-color="#161615"/><stop offset="1" stop-color="#3b3b37"/></linearGradient>
+   <linearGradient id="gCar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecebc4"/><stop offset="1" stop-color="#cfcb97"/></linearGradient>
+   <linearGradient id="gKnob" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bdb98a"/><stop offset=".5" stop-color="#ebe8c3"/><stop offset="1" stop-color="#aeaa7c"/></linearGradient>
+   <pattern id="knurl" width="10" height="9" patternUnits="userSpaceOnUse"><rect width="10" height="9" fill="url(#gKnob)"/><rect y="0" width="10" height="2" fill="#97936a"/></pattern>
+  </defs>
+  <rect x="50" y="14" width="980" height="112" rx="36" fill="url(#gCar)"/>
+  <rect x="96" y="30" width="888" height="70" rx="35" fill="url(#gRoll)"/>
+  <rect id="rollLines" x="110" y="40" width="860" height="50" fill="none"/>
+  <g id="rollStripes" opacity=".18" stroke="#fff" stroke-width="1.5"></g>
+  <rect x="130" y="42" width="820" height="5" rx="2.5" fill="#fff" opacity=".12"/>
+  <rect x="290" y="102" width="500" height="10" rx="5" fill="#c4c4bf"/><rect x="290" y="102" width="500" height="4" rx="2" fill="#efefea"/>
+  <g><rect x="6" y="28" width="62" height="76" rx="18" fill="url(#gKnob)" stroke="#a29e72" stroke-width="2"/><rect id="knobL" x="12" y="30" width="50" height="72" fill="url(#knurl)" opacity=".7"/></g>
+  <g><rect x="1012" y="28" width="62" height="76" rx="18" fill="url(#gKnob)" stroke="#a29e72" stroke-width="2"/><rect id="knobR" x="1018" y="30" width="50" height="72" fill="url(#knurl)" opacity=".7"/></g>
+ </svg>
+</div>
+
+<!-- ===== typewriter body ===== -->
+<svg id="tw" class="abs" viewBox="0 0 1080 700" width="1080" height="700">
+ <defs>
+  <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8e5b8"/><stop offset=".5" stop-color="#d8d4a0"/><stop offset="1" stop-color="#c3be88"/></linearGradient>
+  <linearGradient id="gBodyHi" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <radialGradient id="gKey" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#f6f4d6"/><stop offset=".7" stop-color="#dcd9ae"/><stop offset="1" stop-color="#b9b588"/></radialGradient>
+ </defs>
+ <path d="M24 170 Q34 128 110 124 H970 Q1046 128 1056 170 L1080 700 H0z" fill="url(#gBody)"/>
+ <path d="M80 140 H1000" stroke="url(#gBodyHi)" stroke-width="10" stroke-linecap="round"/>
+ <path d="M170 160 Q540 118 910 160 L870 272 Q540 242 210 272z" fill="#232321"/>
+ <g id="typebars" stroke="#8a8a84" stroke-width="5" stroke-linecap="round"></g>
+ <g id="strike" opacity="0"><line x1="540" y1="235" x2="540" y2="22" stroke="#a5a59d" stroke-width="6" stroke-linecap="round"/><rect x="532" y="14" width="16" height="14" rx="2" fill="#777"/></g>
+ <text x="540" y="345" text-anchor="middle" font-family="Inter" font-weight="700" font-size="50" letter-spacing="22" fill="#efecc8" stroke="#aaa577" stroke-width="1.5">2026</text>
+ <rect x="74" y="392" width="932" height="330" rx="34" fill="#232321"/>
+ <g id="keys"></g>
+</svg>
+
+<!-- ===== collage layer ===== -->
+<div id="collage">
+ <svg id="stars" class="abs" style="left:-40px;top:62px;overflow:visible;transform-origin:0 0;scale:.88" width="320" height="360" viewBox="0 0 320 360">
+  <g id="st1"><g filter="url(#torn)"><rect x="22" y="12" width="140" height="138" fill="#ebeae6" filter="url(#papergrain)" transform="rotate(-5 92 81)"/></g>
+   <path filter="url(#charcoal)" d="M92 30 l16 36 39 3 -30 25 10 38 -35 -21 -35 21 10 -38 -30 -25 39 -3z" fill="#1d1d1c" transform="rotate(-5 92 81)"/></g>
+  <g id="st2"><g filter="url(#torn)"><rect x="150" y="78" width="132" height="132" fill="#e4caa2" filter="url(#papergrain)" transform="rotate(9 216 144)"/></g>
+   <g filter="url(#rough)" fill="none" stroke="#1f1f1d" stroke-width="5" stroke-linejoin="round" transform="rotate(9 216 144)">
+    <path d="M216 98 l13 32 34 3 -26 22 8 33 -29 -18 -30 17 9 -33 -26 -21 34 -4z"/><path d="M214 104 l12 27 30 4 -22 19 7 29 -27 -15 -24 14 7 -28 -22 -20 29 -2z" stroke-width="3" opacity=".8"/></g></g>
+  <g id="st3"><g filter="url(#torn)"><rect x="50" y="190" width="128" height="134" fill="#d9bea9" filter="url(#papergrain)" transform="rotate(-7 114 257)"/></g>
+   <g filter="url(#rough)" fill="none" stroke="#1f1f1d" stroke-width="6" stroke-linejoin="round" transform="rotate(-7 114 257)">
+    <path d="M114 210 l12 30 32 3 -24 21 7 31 -27 -16 -27 16 7 -31 -24 -21 32 -3z"/><path d="M116 218 l9 23 25 3 -19 16 6 24" stroke-width="3" opacity=".7"/></g></g>
+ </svg>
+
+ <svg id="doodles" class="abs" style="left:820px;top:130px;overflow:visible" width="260" height="320" viewBox="0 0 260 320">
+  <g filter="url(#rough)" fill="none" stroke="#8b6650" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+   <path id="dCar" d="M26 62 h12 l10 -24 h40 l12 24 h10 a6 6 0 0 1 6 6 v12 h-96 v-12 a6 6 0 0 1 6 -6z M52 44 h30 l7 16 h-44z"/>
+   <circle id="dW1" cx="44" cy="84" r="9" fill="#8b6650"/><circle id="dW2" cx="96" cy="84" r="9" fill="#8b6650"/>
+   <path id="dHeart" d="M214 262 c-6 -14 -30 -14 -26 8 c3 14 20 24 26 32 c8 -10 26 -22 26 -36 c0 -20 -22 -18 -26 -4z" stroke="#77874f" stroke-width="7"/>
+  </g>
+  <path id="dStar" filter="url(#rough)" d="M86 126 l9 20 22 2 -17 14 6 22 -20 -12 -19 12 5 -22 -16 -14 22 -2z" fill="#6f3f2e"/>
+  <g id="dCat" filter="url(#rough)"><path d="M150 168 l8 -34 22 22 h24 l22 -22 8 34 c10 30 -10 52 -42 52 s-52 -22 -42 -52z" fill="#97a389"/>
+   <circle cx="176" cy="186" r="4.5" fill="#3e4636"/><circle cx="208" cy="186" r="4.5" fill="#3e4636"/><path d="M186 198 q6 6 12 0" stroke="#3e4636" stroke-width="3" fill="none"/>
+   <path d="M160 194 h-14 M160 202 h-12 M224 194 h14 M224 202 h12" stroke="#3e4636" stroke-width="2"/></g>
+  <g id="dDots" fill="#6a4a3a" filter="url(#rough)"><circle cx="150" cy="50" r="12"/><circle cx="74" cy="230" r="9"/><circle cx="246" cy="76" r="6"/><circle cx="180" cy="300" r="10"/><circle cx="30" cy="160" r="6"/><circle cx="124" cy="96" r="5"/></g>
+ </svg>
+
+ <!-- green card -->
+ <div id="cardW" class="abs" style="left:0;top:0">
+ <div id="card" class="abs shadow tex">
+  <div class="bg" id="bg1"></div><div class="bg" id="bg2"></div>
+  <div id="cardTitle">SPRING</div><div id="cardSub">- 春 -</div>
+  <div id="cardRule"><span>2026</span><span class="mid">A little madness in the year.</span><span>Memory</span></div>
+  <svg class="abs" style="left:22px;top:192px" width="90" height="90" viewBox="0 0 90 90" filter="url(#rough)">
+   <circle cx="45" cy="45" r="40" fill="none" stroke="#1f4a28" stroke-width="2.5" opacity=".75"/>
+   <path d="M18 50 q16 -4 26 -24 q2 16 30 12 q-16 4 -22 18 q-6 -8 -34 -6z M44 26 l-6 -8" fill="#1f4a28" opacity=".85"/>
+   <text x="45" y="78" font-size="10" text-anchor="middle" fill="#1f4a28" font-family="Inter" letter-spacing="2">S P R I N G</text></svg>
+  <svg class="abs" style="left:18px;top:300px" width="90" height="60"><g stroke="#1f4a28" stroke-width="2" fill="none" opacity=".6"><path d="M4 14 q11 -7 22 0 t22 0 t22 0 t22 0"/><path d="M4 26 q11 -7 22 0 t22 0 t22 0 t22 0"/><path d="M4 38 q11 -7 22 0 t22 0 t22 0 t22 0"/></g></svg>
+  <div id="polaroid" class="abs shadow">
+   <div class="photo" id="slot1">
+    <img id="s1a" src="assets/spring.jpg"><img id="s1b" src="assets/summer.jpg"><img id="s1c" src="assets/autumn.jpg"><img id="s1d" src="assets/winter.jpg">
+    <div id="flash"></div>
+   </div>
+   <div id="seasonTag">spring · 2026</div>
+  </div>
+  <div id="tiny" class="abs">Tiny Wins Count</div>
+  <svg id="seal1" class="abs" style="left:350px;top:462px;overflow:visible" width="64" height="64" viewBox="0 0 64 64">
+   <g filter="url(#wax)"><circle cx="32" cy="32" r="29" fill="#86a13a"/></g><circle cx="32" cy="32" r="20" fill="#7a9530" stroke="#5f7722" stroke-width="2.5"/>
+   <text x="32" y="40" text-anchor="middle" font-family="Cormorant Garamond" font-weight="600" font-size="22" fill="#5a7020">26</text>
+   <ellipse cx="22" cy="20" rx="8" ry="4" fill="#fff" opacity=".25" transform="rotate(-30 22 20)"/></svg>
+  <div id="cardText"><div id="ct1"></div><div id="ct2"></div></div>
+  <div id="cal"><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div></div>
+  <div id="band"></div><div id="buckle">T</div>
+  <div class="tape" id="tapeA" style="left:290px;top:-28px;width:200px;height:56px"><i style="left:26px;top:8px">★</i><i style="left:96px;top:10px">★</i><i style="left:160px;top:6px">★</i></div>
+  <div class="tape" id="tapeB" style="left:-46px;top:612px;width:190px;height:52px"><i style="left:22px;top:6px">★</i><i style="left:92px;top:8px">★</i></div>
+ </div></div>
+
+ <!-- palm doodles over card -->
+ <svg id="palm" class="abs" style="left:205px;top:840px;overflow:visible" width="180" height="140" viewBox="0 0 180 140" filter="url(#rough)">
+  <g fill="#f6f7ee" stroke="#5f9a4a" stroke-width="3" stroke-linejoin="round">
+   <path d="M40 140 l6 -70 h10 l4 70z"/><path d="M50 70 c-24 -10 -40 2 -46 14 c16 -12 30 -10 46 -14 c-10 -16 -6 -36 4 -46 c0 18 0 30 -4 46 c14 -18 34 -26 54 -20 c-20 2 -36 10 -54 20 c20 -4 40 4 50 16 c-18 -8 -34 -12 -50 -16z"/>
+   <path d="M120 140 l4 -52 h8 l2 52z"/><path d="M127 88 c-18 -8 -30 0 -36 10 c12 -8 24 -8 36 -10 c-6 -12 -4 -28 4 -36 c0 14 0 24 -4 36 c10 -12 26 -18 40 -14 c-14 2 -26 8 -40 14z"/></g></svg>
+
+ <!-- left sticker -->
+ <div id="sticker" class="abs">
+  <div class="abs tex shadow" style="left:0;top:48px;width:222px;height:196px;background:#eef4b3"></div>
+  <svg class="abs" style="left:58px;top:70px" width="110" height="100" viewBox="0 0 110 100" fill="none" stroke="#2f2f2c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough)">
+   <path d="M30 34 q-12 -16 6 -20 q4 -14 20 -6 q14 -10 20 6 q16 0 8 18"/><path d="M34 34 q-6 28 2 50 h36 q8 -22 2 -48"/><circle cx="46" cy="44" r="2.5" fill="#2f2f2c"/><circle cx="62" cy="44" r="2.5" fill="#2f2f2c"/><path d="M50 54 q4 3 8 0"/>
+   <rect x="30" y="62" width="34" height="24" fill="#fff" transform="rotate(-8 47 74)"/><path d="M36 70 h18 M36 76 h14" transform="rotate(-8 47 74)"/></svg>
+  <div class="abs" style="left:0;top:182px;width:222px;text-align:center;font-family:'Noto Serif CJK SC';font-size:16px;line-height:24px;color:#333">年终总结<br>正在加急制作中..</div>
+  <svg id="phones" class="abs" style="left:-16px;top:-14px;overflow:visible" width="120" height="110" viewBox="0 0 120 110" filter="url(#rough)">
+   <g fill="#e9f4b4" stroke="#7d9a3a" stroke-width="3.5" stroke-linejoin="round"><path d="M18 66 a42 42 0 0 1 84 0" fill="none" stroke-width="5"/><rect x="6" y="56" width="26" height="40" rx="10"/><rect x="88" y="56" width="26" height="40" rx="10"/></g>
+   <text x="34" y="104" font-size="24" fill="#7d9a3a">♪ ♫</text></svg>
+ </div>
+
+ <!-- box -->
+ <svg id="box" class="abs" style="left:600px;top:315px;overflow:visible" width="340" height="290" viewBox="0 0 340 290">
+  <defs>
+   <linearGradient id="gFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0a6"/><stop offset="1" stop-color="#dfe190"/></linearGradient>
+   <linearGradient id="gSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfd17c"/><stop offset="1" stop-color="#c2c470"/></linearGradient>
+   <linearGradient id="gIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9bb68"/><stop offset="1" stop-color="#d4d685"/></linearGradient>
+   <linearGradient id="gCardP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e8e2"/></linearGradient>
+  </defs>
+  <ellipse cx="170" cy="262" rx="150" ry="14" fill="#000" opacity=".12"/>
+  <!-- inside back wall -->
+  <path d="M30 112 L78 70 L312 70 L262 112z" fill="url(#gIn)"/>
+  <!-- index cards -->
+  <g id="bcards">
+   <g class="bc"><path d="M96 34 L296 34 L262 110 L62 110z" fill="url(#gCardP)" stroke="#d6d4cc"/></g>
+   <g class="bc"><path d="M90 44 L290 44 L258 112 L58 112z" fill="url(#gCardP)" stroke="#d6d4cc"/></g>
+   <g class="bc"><path d="M84 54 L284 54 L254 112 L54 112z" fill="url(#gCardP)" stroke="#d6d4cc"/></g>
+   <g class="bc"><path d="M78 64 L278 64 L250 112 L50 112z" fill="url(#gCardP)" stroke="#d6d4cc"/><rect x="230" y="58" width="34" height="14" rx="3" fill="#9cc56a"/></g>
+   <g class="bc"><path d="M72 74 L272 74 L246 112 L46 112z" fill="url(#gCardP)" stroke="#d6d4cc"/></g>
+  </g>
+  <!-- green tab on side -->
+  <rect x="300" y="96" width="14" height="60" rx="3" fill="#86b84f" transform="skewY(-40) translate(0 250)"/>
+  <!-- side + front -->
+  <path d="M262 112 L312 70 L312 214 L262 256z" fill="url(#gSide)" filter="url(#papergrain)"/>
+  <path d="M30 112 L262 112 L262 256 L30 256z" fill="url(#gFront)" filter="url(#papergrain)"/>
+  <path d="M30 112 L262 112" stroke="#f7f8cf" stroke-width="3"/><path d="M262 112 L312 70" stroke="#e3e59b" stroke-width="2"/>
+  <!-- label -->
+  <g transform="translate(58 138)">
+   <path d="M0 6 a6 6 0 0 1 6 -6 h164 a6 6 0 0 1 6 6 v70 l-6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -6 -6 -6 6 -4 -4z" fill="#f8f5e8" stroke="#cfc9a2"/>
+   <text x="88" y="32" text-anchor="middle" font-family="Cormorant Garamond" font-weight="600" font-size="30" letter-spacing="3" fill="#56544c">MY 2026</text>
+   <text x="88" y="52" text-anchor="middle" font-family="Noto Serif CJK SC" font-size="13" fill="#56544c">- 藏 -</text>
+   <line x1="14" y1="60" x2="162" y2="60" stroke="#a9a596"/><line x1="88" y1="60" x2="88" y2="74" stroke="#a9a596"/>
+   <text x="46" y="72" text-anchor="middle" font-family="Cormorant Garamond" font-size="11" fill="#777">Daily</text>
+   <text x="128" y="72" text-anchor="middle" font-family="Cormorant Garamond" font-size="11" fill="#777">Memory</text>
+  </g>
+  <g transform="translate(150 222) rotate(-9)"><rect width="88" height="22" fill="#e9d3c2"/><text x="10" y="16" font-family="Cormorant Garamond" font-weight="600" font-size="14" fill="#4d3a2c">my 2026 box</text></g>
+  <g id="seal2" transform="translate(248 238)"><g filter="url(#wax)"><circle r="27" fill="#86a13a"/></g><circle r="18" fill="#7a9530" stroke="#5f7722" stroke-width="2.5"/>
+   <path d="M-8 4 q2 -12 8 -14 q6 2 8 14 q-8 -4 -16 0z" fill="#5f7722"/><ellipse cx="-9" cy="-11" rx="7" ry="3.5" fill="#fff" opacity=".25" transform="rotate(-30 -9 -11)"/></g>
+ </svg>
+ <div id="pix" class="abs shadow">Life loves you right back.</div>
+ <div id="boxTitle" class="abs">我的2026盒子</div>
+
+ <div id="col2" class="abs photo shadow"><img src="assets/night.jpg"><div class="ht"></div></div>
+ <div id="col1" class="abs photo shadow"><img src="assets/lake.jpg"></div>
+
+ <div id="m1" class="inst shadow"><div class="photo"><img src="assets/cafe.jpg"></div><div class="cap">on the road</div></div>
+ <div id="m3" class="inst shadow"><div class="photo"><img src="assets/sea.jpg"></div><div class="cap">into the woods</div></div>
+ <div id="m2" class="inst shadow"><div class="photo"><img src="assets/sunset.jpg"></div><div class="cap">in bloom</div></div>
+ <div class="tape clear" id="tM1" style="left:290px;top:972px;width:90px;height:34px"></div>
+ <div class="tape" id="tM2" style="left:470px;top:985px;width:80px;height:32px"><i style="left:26px;top:-1px;font-size:26px">★</i></div>
+ <div class="tape clear" id="tM3" style="left:650px;top:1000px;width:90px;height:34px"></div>
+
+ <div id="pin" class="abs"><svg width="34" height="46" viewBox="0 0 34 46" style="vertical-align:-8px"><path d="M17 45 C6 28 2 22 2 15 a15 15 0 0 1 30 0 c0 7 -4 13 -15 30z" fill="#e0452f"/><circle cx="17" cy="15" r="6" fill="#fff"/></svg> <span id="pinTxt">和朋友在路上</span></div>
+ <div id="carpe" class="abs shadow tex">Carpe diem. Seize the day.</div>
+</div>
+
+<div id="grain"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const prog=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3), eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c=1.9,c3=c+1;return 1+c3*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const elastic=x=>x<=0?0:x>=1?1:Math.pow(2,-10*x)*Math.sin((x*10-.75)*2*Math.PI/3)+1;
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function setT(el,s,o){el.style.transform=s;if(o!==undefined)el.style.opacity=o}
+const SFX=[];function sfx(name,t,extra){SFX.push(Object.assign({name,t:+t.toFixed(3)},extra||{}))}
+
+// keys
+const keyEls=[];
+for(let r=0;r<4;r++){const n=[11,11,10,9][r];for(let i=0;i<n;i++){
+ const cx=540+(i-(n-1)/2)*80+(r%2)*12, cy=436+r*74;
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ g.innerHTML=`<ellipse cx="${cx}" cy="${cy+12}" rx="32" ry="15" fill="#0d0d0c"/><g class="k"><rect x="${cx-3}" y="${cy}" width="6" height="14" fill="#555"/><ellipse cx="${cx}" cy="${cy}" rx="32" ry="23" fill="url(#gKey)" stroke="#9e9a6e" stroke-width="2"/><ellipse cx="${cx-8}" cy="${cy-8}" rx="12" ry="5" fill="#fff" opacity=".35"/></g>`;
+ $('keys').appendChild(g);keyEls.push(g.querySelector('.k'));}}
+for(let i=0;i<26;i++){const a=(-72+i*144/25)*Math.PI/180;const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+ l.setAttribute('x1',540+Math.sin(a)*300);l.setAttribute('y1',262-Math.cos(a)*30);l.setAttribute('x2',540+Math.sin(a)*190);l.setAttribute('y2',214);$('typebars').appendChild(l)}
+for(let i=0;i<50;i++){const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',100+i*18);l.setAttribute('x2',100+i*18);l.setAttribute('y1',34);l.setAttribute('y2',96);$('rollStripes').appendChild(l)}
+
+let SCHED=[], CW=18;
+function build(){
+ const c=document.createElement('canvas').getContext('2d');c.font='31px "Special Elite"';CW=c.measureText('m').width;
+ let L0="memo.2026 year in review";while(c.measureText(L0.replace(' year',' '+' year')).width<650)L0=L0.replace(' year','  year');
+ const N=Math.floor(650/CW);
+ const lines=[{id:'L0',s:L0,t0:1.85,cps:12,gap:1.5},{id:'L1',s:'out of office',cps:10.5,gap:.55},{id:'L2',s:'new memories, on the road ....',cps:16}];
+ lines.forEach((L,li)=>{if(li>0)L.t0=lines[li-1].end+lines[li-1].gap;const el=$(L.id);let t=L.t0;L.times=[];
+  [...L.s].forEach((ch,i)=>{const sp=document.createElement('span');sp.textContent=ch;
+   sp.style.transform=`translateY(${(rnd(li*100+i)-.5)*3}px) rotate(${(rnd(li*100+i+50)-.5)*3}deg)`;sp.style.opacity=.78+rnd(li*7+i)*.22;el.appendChild(sp);
+   L.times.push(t);
+   L.cum=L.cum||[];L.cum.push(c.measureText(L.s.slice(0,i+1)).width);
+   if(ch===' '){t+=0.028;sfx('space',L.times[i])}else{sfx('key',L.times[i],{v:rnd(i+li)});t+=(1/L.cps)*(0.7+rnd(i*3+li)*0.7)}
+  });L.end=t;});
+ SCHED=lines;
+}
+const seasons=[{n:'SPRING',c:'春',col:'#8cc572',tag:'spring · 2026',img:'s1a'},{n:'SUMMER',c:'夏',col:'#86cbbf',tag:'summer · 2026',img:'s1b'},
+ {n:'AUTUMN',c:'秋',col:'#e2b35e',tag:'autumn · 2026',img:'s1c'},{n:'WINTER',c:'冬',col:'#a7bedc',tag:'winter · 2026',img:'s1d'}];
+let T={};
+function plan(){
+ const [L0,L1,L2]=SCHED;
+ T.feedIn=[0.45,1.6]; T.ret0=[1.45,1.75];
+ T.rule=L0.end+.05; T.cr1=[L0.end+.3,L0.end+.65]; T.lf1=[L0.end+.35,L1.t0-.2];
+ T.dash=L1.end+.1; T.cr2=[L1.end+.15,L1.end+.45]; T.lf2=[L1.end+.2,L2.t0-.08];
+ T.ding=L2.end+.12; T.cr3=[T.ding,T.ding+.45];
+ const D=T.ding+.55; T.D=D;
+ sfx('feed',T.feedIn[0],{d:T.feedIn[1]-T.feedIn[0]});sfx('ret',T.ret0[0]);
+ sfx('ret',T.cr1[0]);sfx('feed',T.lf1[0],{d:T.lf1[1]-T.lf1[0]});sfx('ret',T.cr2[0]);sfx('feed',T.lf2[0],{d:T.lf2[1]-T.lf2[0]});
+ sfx('ding',T.ding);sfx('ret',T.ding+.05);
+ // collage times
+ Object.assign(T,{st:[D,D+.14,D+.28],card:D+.25,pol:D+.6,tapeA:D+.8,tapeB:D+.9,tiny:D+.95,seal1:D+1.05,
+  box:D+.55,riffle:D+1.0,pix:D+1.05,bt:D+1.15,col2:D+1.25,col1:D+1.37,m1:D+1.5,m2:D+1.62,m3:D+1.74,tm:D+1.85,
+  stick:D+1.8,palm:D+2.0,dood:D+2.05,pin:D+2.2,carpe:D+2.5,ct1:D+2.6,sw:[D+2.75,D+3.25,D+3.75],ct2:D+3.8,end:D+5.3});
+ T.st.forEach(x=>sfx('stamp',x));
+ ['card','col2','col1','stick'].forEach(k=>sfx('swish',T[k]));
+ ['pol','m1','m2','m3'].forEach(k=>sfx('drop',T[k]+.25));
+ sfx('box',T.box+.32);sfx('riffle',T.riffle);
+ ['tapeA','tapeB','tm','carpe'].forEach(k=>sfx('tape',T[k]));sfx('tape',T.tm+.1);sfx('tape',T.tm+.2);
+ ['tiny','pix','pin'].forEach(k=>sfx('pop',T[k]));sfx('stamp',T.seal1);
+ sfx('pencil',T.bt,{d:.7});sfx('pencil',T.dood,{d:.8});sfx('pencil',T.palm,{d:.4});
+ T.sw.forEach(x=>sfx('shutter',x));
+ [...'春天、夏天，秋天。'].forEach((c,i)=>sfx('key',T.ct1+i*.11,{v:.3,soft:1}));
+ [...'眼下是冬天。'].forEach((c,i)=>sfx('key',T.ct2+i*.13,{v:.6,soft:1}));
+}
+
+function carriageX(t){
+ const [L0,L1,L2]=SCHED; const amp=45, full=Math.floor(650/CW);
+ const lineX=(L,t)=>{let w=0;L.times.forEach((x,i)=>{if(x<=t)w=L.cum[i]});return amp-(w/650)*2*amp};
+ if(t<T.ret0[0])return 0;
+ if(t<T.ret0[1])return amp*eio(prog(t,...T.ret0));
+ if(t<T.cr1[0])return lineX(L0,t);
+ const e0=lineX(L0,T.cr1[0]);
+ if(t<T.cr1[1])return e0+(amp-e0)*eio(prog(t,...T.cr1));
+ if(t<T.cr2[0])return lineX(L1,t);
+ const e1=lineX(L1,T.cr2[0]);
+ if(t<T.cr2[1])return e1+(amp-e1)*eio(prog(t,...T.cr2));
+ if(t<T.cr3[0])return lineX(L2,t);
+ const e2=lineX(L2,T.cr3[0]);
+ return e2*(1-eio(prog(t,...T.cr3)));
+}
+function paperY(t){
+ const Y0=1140,Y1=60;
+ if(t<T.feedIn[1])return 1360-(1360-Y0)*eio(prog(t,...T.feedIn));
+ if(t<T.lf1[1])return Y0-(Y0-Y1)*eio(prog(t,...T.lf1));
+ if(t<T.lf2[1])return Y1-Y1*eio(prog(t,...T.lf2));
+ return 0;
+}
+
+function render(t){
+ // carriage
+ const cx=carriageX(t), py=paperY(t);
+ const bump=t>T.ding?Math.sin(prog(t,T.ding,T.ding+.3)*Math.PI)*-10:0;
+ $('carr').style.transform=`translateX(${cx}px)`;
+ $('paper').style.transform=`translateY(${py+bump}px)`;
+ // roller rotation (stripes & knobs scroll with paper movement)
+ const rot=(1360-py);
+ [...$('rollStripes').children].forEach((l,i)=>l.setAttribute('opacity',.4+.6*Math.abs(Math.sin(rot*.03+i*.9))));
+ $('knobL').setAttribute('y',30-(rot*.6%9));$('knobR').setAttribute('y',30-(rot*.6%9));
+ // typed chars
+ let lastKey=-9,lastKeyIdx=0;
+ SCHED.forEach((L,li)=>{const spans=$(L.id).children;L.times.forEach((x,i)=>{spans[i].style.visibility=x<=t?'visible':'hidden';
+   if(x<=t&&L.s[i]!==' '&&x>lastKey){lastKey=x;lastKeyIdx=li*50+i}})});
+ $('rule').style.transform=`scaleX(${eo(prog(t,T.rule,T.rule+.35))})`;
+ $('dash').style.transform=`scaleX(${eo(prog(t,T.dash,T.dash+.3))})`;
+ // key + typebar strike
+ const since=t-lastKey;
+ keyEls.forEach(k=>k.setAttribute('transform',''));
+ if(since<.09&&t<T.D){keyEls[Math.floor(rnd(lastKeyIdx+3)*keyEls.length)].setAttribute('transform','translate(0 7)');}
+ $('strike').setAttribute('opacity',since<.06&&t<T.D?1:0);
+ $('twImg').style.transform=`translateY(${since<.05&&t<T.D?2:0}px)`;
+ // ---- collage ----
+ const vis=(el,p)=>{el.style.opacity=p>0?1:0};
+ T.st.forEach((x,i)=>{const p=prog(t,x,x+.32);const el=$('st'+(i+1));el.style.transformBox='fill-box';el.style.transformOrigin='center';
+   const s=p<=0?0:p<.55?1.5-.5*eo(p/.55):1+Math.sin((p-.55)/.45*Math.PI)*.035;
+   el.style.transform=`scale(${s}) rotate(${(1-eo(p))*(i%2?10:-10)}deg)`;vis(el,p)});
+ {const p=prog(t,T.card,T.card+.6);setT($('cardW'),`translate(${(1-back(p))*-700}px,${(1-eo(p))*60}px) rotate(${(1-eo(p))*-16+Math.sin(t*1.1)*.25}deg)`,p>0?1:0);$('cardW').style.transformOrigin='400px 600px'}
+ {const p=prog(t,T.pol,T.pol+.45);setT($('polaroid'),`translateY(${(1-eo(p))*-260}px) rotate(${2+(1-back(p))*14}deg) scale(${1+(1-eo(p))*.15})`,p>0?1:0)}
+ [['tapeA',38],['tapeB',40]].forEach(([id,r])=>{const p=prog(t,T[id],T[id]+.22);setT($(id),`rotate(${r}deg) scaleX(${eo(p)}) scaleY(${p>0?1:0})`,p>0?1:0);$(id).style.transformOrigin='left center'});
+ {const p=prog(t,T.tiny,T.tiny+.35);setT($('tiny'),`rotate(-8deg) scale(${p>0?back(p):0})`,p>0?1:0)}
+ {const p=prog(t,T.seal1,T.seal1+.3);setT($('seal1'),`scale(${p<=0?0:1.6-.6*eo(p)})`,p>0?1:0)}
+ // seasons
+ let si=0;T.sw.forEach((x,i)=>{if(t>=x)si=i+1});const S=seasons[si],P=seasons[Math.max(0,si-1)];
+ seasons.forEach((s,i)=>$(s.img).style.opacity=i===si?1:0);
+ const ss=si>0?t-T.sw[si-1]:9;
+ $('flash').style.opacity=si>0?clamp(1-ss/.28):0;
+ $('bg1').style.background=P.col;$('bg2').style.background=S.col;$('bg2').style.opacity=clamp(ss/.35);
+ $('cardTitle').textContent=S.n;$('cardSub').textContent=`- ${S.c} -`;$('seasonTag').textContent=S.tag;
+ $('cardTitle').style.transform=`translateY(${si>0?(1-eo(clamp(ss/.3)))*-14:0}px)`;$('cardTitle').style.opacity=si>0?clamp(ss/.2):1;
+ [...document.querySelectorAll('#slot1 img')].forEach((im,i)=>im.style.transform=`scale(${1.08-.08*eo(clamp((i===si?ss:0)/2))}) translateX(${Math.sin(t*.6+i)*3}px)`);
+ const typ=(id,str,t0,dt)=>{const n=Math.floor(clamp((t-t0)/dt+1,0,str.length));$(id).textContent=t<t0?'':str.slice(0,n)};
+ typ('ct1','春天、夏天，秋天。',T.ct1,.11);typ('ct2','眼下是冬天。',T.ct2,.13);
+ // box
+ {const p=prog(t,T.box,T.box+.5);const y=(1-eo(Math.min(1,p*1.15)))*-420;const sq=p>.75?Math.sin((p-.75)/.25*Math.PI)*.05:0;
+  const b=$('box');b.style.transformOrigin='170px 256px';setT(b,`translateY(${y}px) scale(${1+sq},${1-sq})`,p>0?1:0)}
+ [...document.querySelectorAll('.bc')].forEach((c,i)=>{const p=prog(t,T.riffle+i*.07,T.riffle+i*.07+.25);c.setAttribute('transform',`translate(0 ${-Math.sin(p*Math.PI)*16+Math.sin(t*2+i)*.8})`)});
+ $('seal2').setAttribute('transform',`translate(248 238) rotate(${Math.sin(t*1.4)*5})`);
+ {const p=prog(t,T.pix,T.pix+.4);setT($('pix'),`rotate(${5+Math.sin(t*1.7)*1.2}deg) scale(${p>0?back(p):0})`,p>0?1:0)}
+ {const p=prog(t,T.bt,T.bt+.75);$('boxTitle').style.clipPath=`inset(0 ${100-p*100}% 0 0)`;$('boxTitle').style.opacity=p>0?1:0}
+ {const p=prog(t,T.col2,T.col2+.5);setT($('col2'),`translate(${(1-eo(p))*420}px,${(1-eo(p))*-60}px) rotate(${4+(1-eo(p))*35}deg)`,p>0?1:0)}
+ {const p=prog(t,T.col1,T.col1+.5);setT($('col1'),`translate(${(1-eo(p))*480}px,${(1-eo(p))*40}px) rotate(${-3+(1-eo(p))*30}deg)`,p>0?1:0)}
+ [['m1',-5],['m2',4],['m3',-3]].forEach(([id,r],i)=>{const p=prog(t,T[id],T[id]+.42);
+   setT($(id),`translateY(${(1-eo(p))*-180}px) rotate(${r+(1-back(p))*(i%2?-18:18)}deg) scale(${1+(1-eo(p))*.25})`,p>0?1:0)});
+ ['tM1','tM2','tM3'].forEach((id,i)=>{const p=prog(t,T.tm+i*.1,T.tm+i*.1+.18);setT($(id),`rotate(${[-8,6,-4][i]}deg) scaleX(${eo(p)})`,p>0?1:0);$(id).style.transformOrigin='left center'});
+ {const p=prog(t,T.stick,T.stick+.75);const el=$('sticker');el.style.transformOrigin='110px 0';
+  setT(el,`translateX(${(1-eo(Math.min(1,p*2)))*-320}px) rotate(${(1-elastic(p))*-28+Math.sin(t*1.5)*1.5}deg)`,p>0?1:0)}
+ {const p=prog(t,T.stick+.35,T.stick+.7);setT($('phones'),`scale(${p>0?back(p):0}) rotate(${Math.sin(t*3)*4}deg)`,p>0?1:0)}
+ {const p=prog(t,T.palm,T.palm+.45);$('palm').style.clipPath=`inset(${100-p*100}% 0 0 0)`;$('palm').style.opacity=p>0?1:0}
+ // doodles: draw-on strokes + pops
+ const draw=(id,t0,d)=>{const el=$(id);const L=el.getTotalLength?el.getTotalLength():300;el.style.strokeDasharray=L;el.style.strokeDashoffset=L*(1-eo(prog(t,t0,t0+d)));el.style.opacity=t>=t0?1:0};
+ draw('dCar',T.dood,.45);draw('dHeart',T.dood+.3,.4);
+ [['dW1',T.dood+.4],['dW2',T.dood+.45],['dStar',T.dood+.15],['dCat',T.dood+.25],['dDots',T.dood+.5]].forEach(([id,x],i)=>{const p=prog(t,x,x+.35);const el=$(id);
+   el.style.transformBox='fill-box';el.style.transformOrigin='center';el.style.transform=`scale(${p>0?back(p):0}) rotate(${Math.sin(t*2+i)*5}deg)`;el.style.opacity=p>0?1:0});
+ $('doodles').style.transform=`translateY(${Math.sin(t*1.3)*3}px)`;
+ {const p=prog(t,T.pin,T.pin+.5);setT($('pin'),`translateY(${(1-elastic(p))*-50}px)`,p>0?1:0);$('pinTxt').style.clipPath=`inset(0 ${100-clamp((t-T.pin-.15)/.6)*100}% 0 0)`}
+ {const p=prog(t,T.carpe,T.carpe+.3);setT($('carpe'),`translateX(${(1-eo(p))*520}px) rotate(${-13+(1-eo(p))*-8}deg)`,p>0?1:0)}
+ // final slow push-in + grain jitter
+ let z,ox,oy;const zi=eio(prog(t,T.lf1[0]-.1,T.lf1[1]+.15));
+ let ty;if(t<T.D){z=1.6+(1-1.6)*zi;ty=-1320*(1-zi)}else{z=1+.035*eio(prog(t,T.D,T.end));ty=900*(1-z)}
+ $('stage').style.transformOrigin='0 0';$('stage').style.transform=`translate(${540*(1-z)}px,${ty}px) scale(${z})`;
+ $('grain').style.transform=`translate(${Math.floor(rnd(Math.floor(t*30))*90)}px,${Math.floor(rnd(Math.floor(t*30)+7)*90)}px)`;
+}
+window.READY=false;
+Promise.all(['31px "Special Elite"','54px "ZCOOL KuaiLe"','26px VT323','26px Caveat','600 30px "Cormorant Garamond"'].map(f=>document.fonts.load(f,'我的2026盒子和朋友在路上abc'))).then(()=>document.fonts.ready).then(()=>{build();plan();window.SFX=SFX;window.T=T;render(0);window.READY=true;});
+window.render=render;
+</script></body></html>
